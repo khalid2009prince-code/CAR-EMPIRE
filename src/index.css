@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #050506;
+  --color-charcoal: #0c0c0f;
+  --color-surface: #121216;
+  --color-gold-light: #e5c98b;
+  --color-gold: #c9a45c;
+  --color-gold-deep: #8b6b32;
+}
+
+@layer base {
+  html {
+    background-color: #050506;
+    color: #f5f3ee;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #050506;
+    color: #f5f3ee;
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-metallic-gold {
+  background: linear-gradient(
+    135deg,
+    #f3dfb1 0%,
+    #d2af68 35%,
+    #9f7c3c 68%,
+    #e5c98b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.border-metallic-gold {
+  border-color: rgba(201, 164, 92, 0.32);
+}
+
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 164, 92, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+.gold-shimmer-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(229, 201, 139, 0.14) 50%,
+    transparent 70%
+  );
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.gold-shimmer-sweep:hover::after {
+  transform: translateX(120%);
+}
+
+@keyframes luxuryFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-luxury-float {
+  animation: luxuryFloat 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .gold-shimmer-sweep::after {
+    display: none;
+  }
+
+  .animate-luxury-float {
+    animation: none;
+  }
+}
