@@ -8,26 +8,23 @@ export function ScrollProgressBar() {
   const targetRef = useRef(0);
 
   useEffect(() => {
-    const updateTarget = () => {
-      const doc = document.documentElement;
-      const scrollHeight = Math.max(doc.scrollHeight, document.body.scrollHeight);
-      targetRef.current = computePageScrollProgress(
-        window.scrollY,
-        scrollHeight,
-        window.innerHeight
-      );
-    };
-
-    updateTarget();
-    window.addEventListener('scroll', updateTarget, { passive: true });
-    window.addEventListener('resize', updateTarget, { passive: true });
-
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    let rafId = 0;
+    let rafId: number | null = null;
     let lastTime = performance.now();
+
+    const applyProgress = (value: number) => {
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${value.toFixed(4)})`;
+      }
+      if (trackRef.current) {
+        const pct = Math.round(value * 100);
+        trackRef.current.setAttribute('aria-valuenow', String(pct));
+        trackRef.current.dataset.progress = value.toFixed(3);
+      }
+    };
 
     const tick = (now: number) => {
       const dt = (now - lastTime) / 1000;
@@ -39,23 +36,44 @@ export function ScrollProgressBar() {
         : stepDampedProgress(currentRef.current, target, dt, 18);
 
       currentRef.current = next;
+      applyProgress(next);
 
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${next.toFixed(4)})`;
+      if (Math.abs(target - next) >= 0.0005) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
       }
-      if (trackRef.current) {
-        const pct = Math.round(next * 100);
-        trackRef.current.setAttribute('aria-valuenow', String(pct));
-        trackRef.current.dataset.progress = next.toFixed(3);
-      }
-
-      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const updateTarget = () => {
+      const doc = document.documentElement;
+      const scrollHeight = Math.max(doc.scrollHeight, document.body.scrollHeight);
+      targetRef.current = computePageScrollProgress(
+        window.scrollY,
+        scrollHeight,
+        window.innerHeight
+      );
+
+      if (prefersReducedMotion) {
+        currentRef.current = targetRef.current;
+        applyProgress(currentRef.current);
+        return;
+      }
+
+      if (rafId === null) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    updateTarget();
+    window.addEventListener('scroll', updateTarget, { passive: true });
+    window.addEventListener('resize', updateTarget, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       window.removeEventListener('scroll', updateTarget);
       window.removeEventListener('resize', updateTarget);
     };
@@ -71,7 +89,7 @@ export function ScrollProgressBar() {
       aria-valuenow={0}
       data-testid="scroll-progress-bar"
       data-progress="0.000"
-      className="pointer-events-none fixed top-0 inset-x-0 z-[60] h-[2.5px] bg-white/[0.04]"
+      className="pointer-events-none fixed top-0 inset-x-0 z-[60] h-[2.5px] bg-transparent"
     >
       <div
         ref={barRef}

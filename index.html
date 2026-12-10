@@ -1,8 +1,37 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#050506" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('car-empire-theme');
+          var isLight = saved === 'light';
+          var isDark = !isLight;
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.dataset.theme = isDark ? 'dark' : 'light';
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', isDark ? '#050506' : '#F8F6F1');
+          }
+          var appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (appleMeta) {
+            appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
     <title>CAR EMPIRE — The Art of Automotive Perfection | Dubai, UAE</title>
     <meta
       name="description"
@@ -22,7 +51,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#050506] text-[#F5F3EE] antialiased selection:bg-[#C9A45C]/30 selection:text-[#F5E7C4]">
+  <body class="bg-[#F8F6F1] text-[#161618] dark:bg-[#050506] dark:text-[#F5F3EE] antialiased selection:bg-[#C9A45C]/30 selection:text-[#161618] dark:selection:text-[#F5E7C4]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FREE_CONSULTATION_WHATSAPP_MESSAGE,
+  PRIMARY_WHATSAPP_NUMBER,
   SERVICES_CATALOG,
+  buildFreeConsultationWhatsAppUrl,
   buildWhatsAppUrl,
   filterServices,
+  getServiceCategoryCounts,
   validateConsultationForm,
 } from './services';
 
@@ -25,6 +29,16 @@ test('filterServices returns expected items for every category', () => {
     filterServices(SERVICES_CATALOG, 'DETAILING').map((s) => s.id),
     ['polishing', 'detailing']
   );
+});
+
+test('getServiceCategoryCounts returns accurate counts for every filter tab', () => {
+  assert.deepEqual(getServiceCategoryCounts(SERVICES_CATALOG), {
+    ALL: 8,
+    EXTERIOR: 5,
+    INTERIOR: 2,
+    PROTECTION: 3,
+    DETAILING: 2,
+  });
 });
 
 test('validateConsultationForm rejects empty or invalid inputs and accepts valid data', () => {
@@ -62,4 +76,18 @@ test('buildWhatsAppUrl generates properly encoded wa.me links', () => {
   });
   assert.ok(url.startsWith('https://wa.me/971551295646?text='));
   assert.ok(decodeURIComponent(url).includes('Lamborghini Huracan'));
+});
+
+test('buildFreeConsultationWhatsAppUrl encodes exact consultation welcome message with business number', () => {
+  const url = buildFreeConsultationWhatsAppUrl();
+  assert.equal(
+    url,
+    `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      FREE_CONSULTATION_WHATSAPP_MESSAGE
+    )}`
+  );
+  assert.equal(
+    decodeURIComponent(url.split('?text=')[1]),
+    "Hello! I'm interested in your automotive services and would like to get a free consultation. Could you please share more details?"
+  );
 });

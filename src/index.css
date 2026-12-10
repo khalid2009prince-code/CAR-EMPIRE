@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
@@ -8,6 +10,8 @@
   --color-obsidian: #050506;
   --color-charcoal: #0c0c0f;
   --color-surface: #121216;
+  --color-alabaster: #f8f6f1;
+  --color-ivory: #f2efe8;
   --color-gold-light: #e5c98b;
   --color-gold: #c9a45c;
   --color-gold-deep: #8b6b32;
@@ -15,18 +19,46 @@
 
 @layer base {
   html {
-    background-color: #050506;
-    color: #f5f3ee;
+    background-color: #f8f6f1;
+    color: #161618;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    background-color: #050506;
+    color: #f5f3ee;
   }
 
   body {
+    background-color: #f8f6f1;
+    color: #161618;
+    overflow-x: clip;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  html.dark body {
     background-color: #050506;
     color: #f5f3ee;
-    overflow-x: clip;
   }
+}
+
+html.theme-switching,
+html.theme-switching *:not(video):not([data-parallax-layer]) {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.h-dvh-screen {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
 }
 
 .font-display {
@@ -38,7 +70,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Burnished antique gold for crisp contrast on Light Mode alabaster */
 .text-metallic-gold {
+  background: linear-gradient(
+    135deg,
+    #78561a 0%,
+    #b18736 36%,
+    #86601e 70%,
+    #a87e2e 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Luminous champagne metallic gold for Dark Mode obsidian */
+.dark .text-metallic-gold {
+  background: linear-gradient(
+    135deg,
+    #f3dfb1 0%,
+    #d2af68 35%,
+    #9f7c3c 68%,
+    #e5c98b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Always luminous gold when sitting over dark photography cards */
+.text-metallic-gold-light {
   background: linear-gradient(
     135deg,
     #f3dfb1 0%,
@@ -52,10 +113,23 @@
 }
 
 .border-metallic-gold {
+  border-color: rgba(181, 142, 67, 0.35);
+}
+
+.dark .border-metallic-gold {
   border-color: rgba(201, 164, 92, 0.32);
 }
 
 .gold-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(176, 134, 54, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+.dark .gold-hairline {
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -77,11 +151,20 @@
   background: linear-gradient(
     110deg,
     transparent 30%,
-    rgba(229, 201, 139, 0.14) 50%,
+    rgba(255, 245, 220, 0.28) 50%,
     transparent 70%
   );
   transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
+}
+
+.dark .gold-shimmer-sweep::after {
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(229, 201, 139, 0.14) 50%,
+    transparent 70%
+  );
 }
 
 .gold-shimmer-sweep:hover::after {
@@ -101,6 +184,25 @@
   animation: luxuryFloat 4s ease-in-out infinite;
 }
 
+@keyframes goldRingPulse {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.66);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.animate-gold-ring-pulse {
+  animation: goldRingPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -112,5 +214,15 @@
 
   .animate-luxury-float {
     animation: none;
+  }
+
+  .animate-gold-ring-pulse {
+    animation: none;
+    opacity: 0;
+  }
+
+  html.theme-switching,
+  html.theme-switching * {
+    transition-duration: 0ms !important;
   }
 }

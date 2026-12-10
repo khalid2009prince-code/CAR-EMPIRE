@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
 import { AmbientLogoBackdrop } from './components/AmbientLogoBackdrop';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
@@ -16,20 +17,22 @@ export default function App() {
   const [selectedService, setSelectedService] = useState('');
 
   return (
-    <div className="relative min-h-screen bg-[#050506] text-[#F5F3EE]">
-      <AmbientLogoBackdrop />
-      <ScrollProgressBar />
-      <Navbar />
-      <main className="relative z-10">
-        <HeroScrollExperience />
-        <ServicesSection onSelectServiceForInquiry={setSelectedService} />
-        <BrandsSection selectedBrand={selectedBrand} onSelectBrand={setSelectedBrand} />
-        <AboutSection />
-        <CtaSection />
-        <ContactSection selectedBrand={selectedBrand} selectedService={selectedService} />
-      </main>
-      <Footer />
-      <FloatingConsultationButton />
-    </div>
+    <ThemeProvider>
+      <div className="relative min-h-screen bg-[#F8F6F1] text-[#161618] dark:bg-[#050506] dark:text-[#F5F3EE]">
+        <AmbientLogoBackdrop />
+        <ScrollProgressBar />
+        <Navbar />
+        <main className="relative z-10">
+          <HeroScrollExperience />
+          <ServicesSection onSelectServiceForInquiry={setSelectedService} />
+          <BrandsSection selectedBrand={selectedBrand} onSelectBrand={setSelectedBrand} />
+          <AboutSection />
+          <CtaSection />
+          <ContactSection selectedBrand={selectedBrand} selectedService={selectedService} />
+        </main>
+        <Footer />
+        <FloatingConsultationButton />
+      </div>
+    </ThemeProvider>
   );
 }

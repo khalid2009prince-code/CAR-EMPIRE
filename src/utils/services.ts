@@ -187,6 +187,32 @@ export function validateConsultationForm(
   };
 }
 
+export const PRIMARY_WHATSAPP_NUMBER = '971503671992';
+
+export const FREE_CONSULTATION_WHATSAPP_MESSAGE =
+  "Hello! I'm interested in your automotive services and would like to get a free consultation. Could you please share more details?";
+
+export function buildFreeConsultationWhatsAppUrl(
+  phoneDigits: string = PRIMARY_WHATSAPP_NUMBER
+): string {
+  const cleanDigits = phoneDigits.replace(/\D/g, '');
+  return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(
+    FREE_CONSULTATION_WHATSAPP_MESSAGE
+  )}`;
+}
+
+export function getServiceCategoryCounts(
+  services: ServiceItem[]
+): Record<ServiceFilter, number> {
+  return {
+    ALL: services.length,
+    EXTERIOR: services.filter((s) => s.categories.includes('EXTERIOR')).length,
+    INTERIOR: services.filter((s) => s.categories.includes('INTERIOR')).length,
+    PROTECTION: services.filter((s) => s.categories.includes('PROTECTION')).length,
+    DETAILING: services.filter((s) => s.categories.includes('DETAILING')).length,
+  };
+}
+
 export function buildWhatsAppUrl(
   phoneDigits: string,
   values?: Partial<ConsultationFormValues>
